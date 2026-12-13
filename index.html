@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>じかんわり</title>
+<meta name="claude:search" content="高校生・大学生向けの予定と課題の管理ウェブアプリ。時間割を貼り付けると毎週の授業が入り、課題の提出期限までの残り時間と、今週自由に使える時間を見える化する。毎週の予定をこの週だけ変えることもできる。時間割アプリや学習計画アプリに近い。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F5F8;--sf:#fff;--ink:#1B2233;--mute:#667088;--line:#E1E4EC;--c0:#3A6BD8;--c1:#E08A1E;--c2:#2E9B76;--c3:#D4527A;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151C;--sf:#1B202B;--ink:#EEF0F5;--mute:#9AA2B5;--line:#2B3140;--c0:#6C97F0;--c1:#F0A64A;--c2:#4FC29B;--c3:#EE7A9C;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151C;--sf:#1B202B;--ink:#EEF0F5;--mute:#9AA2B5;--line:#2B3140;--c0:#6C97F0;--c1:#F0A64A;--c2:#4FC29B;--c3:#EE7A9C;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--c0);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 96px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:26px;font-weight:900;margin:0}
+.cap{margin:0;color:var(--mute);font-size:13px}
+.link{border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px}
+.nav{display:flex;align-items:center;gap:6px;margin:12px 0}
+.nav button{border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:8px;height:36px;min-width:36px;padding:0 10px;font:inherit}
+#range{flex:1;font-weight:700;text-align:center}
+#strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.d{border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:10px;padding:6px 0 4px;font:inherit;display:flex;flex-direction:column;align-items:center;gap:1px}
+.d span{font-size:11px;color:var(--mute)}
+.d b{font-size:17px}
+.d em{height:6px;display:flex;gap:2px}
+.d em i{width:5px;height:5px;border-radius:50%}
+.d em i.due{border-radius:1px;transform:rotate(45deg);background:var(--ink)}
+.d.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.d.on span{color:inherit;opacity:.7}
+.d.on em i.due{background:var(--bg)}
+.tabs{display:flex;margin:14px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tab{flex:1;padding:8px;background:var(--sf);color:var(--mute);border:0;font:inherit;font-weight:700}
+.tab.on{background:var(--ink);color:var(--bg)}
+.sum{display:flex;gap:8px;margin-bottom:10px}
+.sum div{flex:1;background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:10px}
+.sum b{display:block;font-size:21px;font-weight:900;line-height:1.2}
+.sum span{font-size:11px;color:var(--mute)}
+.msg{margin:0 0 10px;font-size:14px;font-weight:700}
+.msg.bad{color:var(--c3)}
+.tl{position:relative;background:var(--sf);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hr{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
+.hr span{position:absolute;left:4px;top:2px;font-size:11px;color:var(--mute);width:24px;text-align:right}
+.blk{position:absolute;text-align:left;border:0;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 20%,var(--sf));color:var(--ink);border-radius:6px;padding:2px 6px;font:inherit;overflow:hidden;line-height:1.3}
+.blk b{display:block;font-size:13px}
+.blk span{font-size:11px;color:var(--mute)}
+.empty{color:var(--mute);font-size:14px;margin:4px 0 12px}
+.duebox{display:grid;gap:6px;margin-bottom:10px}
+.duebox button{display:flex;justify-content:space-between;gap:8px;text-align:left;border:1px solid var(--line);border-left:4px solid var(--ink);background:var(--sf);color:var(--ink);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px}
+em.late{color:var(--c3)}
+em.soon{color:var(--c1)}
+.duebox em,.tk em{font-style:normal;font-weight:700;font-size:13px;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:4px 0 8px}
+.legend div{display:flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:3px}
+.legend b{margin-left:2px}
+.bar{position:relative;height:22px;border-radius:6px;border:1px solid var(--line);overflow:hidden;background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/25% 100% var(--sf)}
+.bar i{position:absolute;top:0;bottom:0;opacity:.92}
+.bar.big{height:16px;margin-bottom:14px;display:flex;background:var(--sf)}
+.bar.big i{position:static;height:100%}
+.axis{display:flex;justify-content:space-between;padding:0 74px 2px 48px;font-size:11px;color:var(--mute)}
+.wr{display:grid;grid-template-columns:40px 1fr 66px;align-items:center;gap:8px;width:100%;border:0;background:none;color:var(--ink);font:inherit;padding:4px 0}
+.wr.on span{font-weight:900}
+.wr small{margin-left:3px;color:var(--mute);font-size:11px}
+.wr em{font-style:normal;font-size:11px;color:var(--mute);text-align:right}
+.set{margin-top:14px;font-size:13px;color:var(--mute)}
+.set input{display:inline-block;width:auto;height:34px;margin:0 4px}
+.tk{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.tk.dn{opacity:.55}
+.seg.u{margin:0 0 10px}
+.seg.u button{height:32px;font-size:13px}
+.bk{display:grid;grid-template-columns:28px repeat(12,1fr);gap:2px;align-items:center;margin-bottom:6px;font-size:10px;color:var(--mute)}
+.bk i{display:block;height:16px;border-radius:3px}
+.bk i.f{background:var(--sf);border:1px solid var(--line)}
+.ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--mute);background:none;color:var(--c2);font-weight:900;padding:0}
+.tb{border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:0;min-width:0}
+.tb b{display:block;font-size:14px}
+.tb span{font-size:12px;color:var(--mute)}
+.hd{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;font-weight:700}
+#add{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:0;background:var(--c0);color:#fff;font-size:30px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.sh{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.back{position:absolute;inset:0;background:rgba(10,14,25,.5)}
+.panel{position:relative;width:100%;max-width:560px;background:var(--sf);border-radius:18px 18px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto}
+.panel h2{margin:0 0 12px;font-size:18px}
+label,.lb{display:block;font-size:12px;color:var(--mute);margin-bottom:10px}
+input:not([type=checkbox]),textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg)}
+input:not([type=checkbox]){height:42px}
+textarea{padding:8px 10px;line-height:1.5}
+pre{margin:0 0 8px;padding:8px 10px;background:var(--bg);border-radius:8px;font:12px/1.5 ui-monospace,monospace;overflow-x:auto}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);margin-bottom:4px}
+.chk input{width:18px;height:18px;margin:0}
+.hint{font-size:12px;color:var(--mute);margin:0 0 8px}
+.cats,.seg{display:flex;gap:6px;margin:4px 0 12px}
+.cats button,.seg button{flex:1;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700}
+.cats button{border-left:4px solid var(--c)}
+.cats .on{background:var(--c);color:#fff;border-color:var(--c)}
+.seg .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.err{color:var(--c3);min-height:20px;margin:0 0 6px;font-size:13px}
+.act{display:flex;gap:8px}
+.act button{height:44px;border-radius:10px;font:inherit;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 16px}
+.act .pri{margin-left:auto;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.act .dl{color:var(--c3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><div><h1>じかんわり</h1><p class="cap">授業・課題・予定を、ひとつの時間軸に。</p></div><button class="link" id="imp">時間割を読み込む</button></div>
+<div class="nav"><button id="prev" aria-label="前の週">‹</button><div id="range"></div><button id="next" aria-label="次の週">›</button><button id="today">今日</button></div>
+<div id="strip"></div>
+<div class="tabs"><button class="tab" data-t="day">1日</button><button class="tab" data-t="week">1週間</button><button class="tab" data-t="task">課題</button></div>
+<div id="main"></div>
+</div>
+<button id="add" aria-label="追加">+</button>
+
+<div class="sh" id="sheet" hidden><div class="back"></div><div class="panel">
+<h2 id="st">予定を追加</h2>
+<div class="cats" id="f-c"></div>
+<label>タイトル<input id="f-t" type="text" placeholder="例：経済学入門"></label>
+<div id="rowd"><label>日付<input id="f-d" type="date"></label></div>
+<div class="two"><label>開始<input id="f-s" type="time"></label><label>終了<input id="f-e" type="time"></label></div>
+<div class="two"><label>場所<input id="f-p" type="text" placeholder="例：A101"></label><div><span class="lb">優先度</span><div class="seg" id="f-pr"></div></div></div>
+<label>メモ<input id="f-m" type="text" placeholder="持ち物・注意点など"></label>
+<label class="chk"><input id="f-w" type="checkbox">毎週くり返す</label>
+<span class="lb" id="sclb" hidden>変更の範囲</span>
+<div class="seg" id="scope" hidden></div>
+<p class="hint" id="sch" hidden></p>
+<p class="err" id="err" role="alert"></p>
+<div class="act"><button id="del" class="dl">削除</button><button id="x">閉じる</button><button id="ok" class="pri">保存</button></div>
+</div></div>
+
+<div class="sh" id="tsheet" hidden><div class="back"></div><div class="panel">
+<h2 id="tt">課題を追加</h2>
+<label>課題名<input id="g-t" type="text" placeholder="例：英語レポート"></label>
+<label>科目<input id="g-s" type="text" placeholder="例：英語"></label>
+<label>提出期限<input id="g-d" type="datetime-local"></label>
+<div class="two"><label>かかる時間（時間）<input id="g-h" type="number" min="0" step="0.5" value="1"></label><div><span class="lb">優先度</span><div class="seg" id="g-pr"></div></div></div>
+<label>メモ<input id="g-m" type="text" placeholder="提出方法・条件など"></label>
+<p class="err" id="terr" role="alert"></p>
+<div class="act"><button id="tdel" class="dl">削除</button><button id="tx">閉じる</button><button id="tok" class="pri">保存</button></div>
+</div></div>
+
+<div class="sh" id="isheet" hidden><div class="back"></div><div class="panel">
+<h2>時間割を読み込む</h2>
+<p class="hint">1行に「曜日　開始-終了　科目　場所」の形で貼り付けると、表示中の週から毎週の授業として入ります。場所は省略できます。</p>
+<pre>月 9:00-10:30 経済学入門 A101
+火 10:40-12:10 英語</pre>
+<textarea id="i-t" rows="7" placeholder="ここに貼り付け"></textarea>
+<label class="chk"><input id="i-r" type="checkbox" checked>今ある毎週の授業を置き換える</label>
+<p class="err" id="ierr" role="alert"></p>
+<div class="act"><button id="ix">閉じる</button><button id="iok" class="pri">読み込む</button></div>
+</div></div>
+
+<script>
+const CATS=[['授業','--c0'],['バイト','--c1'],['勉強','--c2'],['予定','--c3']];
+const WD=['日','月','火','水','木','金','土'];
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dt=d=>ymd(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const mon=d=>add(d,-((d.getDay()+6)%7));
+const tm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const pm=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const hrs=m=>(Math.round(m/6)/10)+'h';
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+let ev=load('jikanwari',[]),tk=load('jw_tasks',[]),cfg=load('jw_cfg',{a:'07:00',b:'23:00'});
+let tab='day',sel=ymd(new Date()),ws=mon(new Date()),editing=null,od=null,cat=0,pri=1,tpri=1,scope='all',tedit=null;
+const save=()=>{try{localStorage.setItem('jikanwari',JSON.stringify(ev));localStorage.setItem('jw_tasks',JSON.stringify(tk));localStorage.setItem('jw_cfg',JSON.stringify(cfg))}catch(e){}};
+const occ=ds=>{const w=pd(ds).getDay(),r=[];ev.forEach(e=>{if(!(e.date===ds||(e.weekly&&pd(e.date).getDay()===w&&ds>e.date)))return;const x=e.ex&&e.ex[ds];if(x==='skip')return;r.push(Object.assign({},e,x||{}))});return r.sort((a,b)=>a.s-b.s)};
+function lanes(o){const L=[];return o.map(e=>{let i=L.findIndex(x=>x<=e.s);if(i<0){i=L.length;L.push(0)}L[i]=e.e;return i})}
+const U=()=>cfg.u||30;
+function usedBlocks(o){const u=U(),cells=[];let c=0;for(let i=0;i<1440/u;i++){const s=i*u,x=o.find(e=>e.s<s+u&&e.e>s);cells.push(x?x.c:-1);if(x)c++}return{cells,min:c*u}}
+function blockGrid(cells){const u=U(),per=12,rows=cells.length/per;let h='<div class="bk">';for(let r=0;r<rows;r++){h+=`<span>${r*per*u/60}時</span>`;for(let i=r*per;i<(r+1)*per;i++)h+=cells[i]<0?'<i class="f"></i>':`<i style="background:var(${CATS[cells[i]][1]})"></i>`}return h+'</div>'}
+const unitSeg=()=>`<div class="seg u">${[[30,'30分ごと'],[60,'1時間ごと']].map(([k,n])=>`<button type="button" data-u="${k}" class="${k===U()?'on':''}">${n}</button>`).join('')}</div>`;
+
+const free=ds=>1440-usedBlocks(occ(ds)).min;
+const dueMs=t=>new Date(t.due).getTime();
+function cd(t){const m=Math.round((dueMs(t)-Date.now())/60000);if(m<0)return['期限切れ','late'];const d=Math.floor(m/1440),h=Math.floor(m%1440/60);return[d?`あと${d}日${h}時間`:h?`あと${h}時間${m%60}分`:`あと${m}分`,m<1440?'late':m<4320?'soon':'']}
+const dueOn=k=>tk.filter(t=>!t.done&&ymd(new Date(t.due))===k);
+function dayView(){
+ const o=occ(sel),H=40,ln=lanes(o),n=Math.max(1,...ln.map(x=>x+1)),d=pd(sel),due=dueOn(sel);
+ const ub=usedBlocks(o);let h=unitSeg()+`<div class="sum"><div><b>${hrs(ub.min)}</b><span>予定の合計</span></div><div><b>${hrs(1440-ub.min)}</b><span>使用可能時間</span></div><div><b>24h</b><span>1日の合計</span></div></div>`+blockGrid(ub.cells)+'<p class="hint">色つきが予定、白が使用可能なブロックです。</p>';
+ if(due.length)h+=`<div class="duebox">${due.map(t=>`<button data-tk="${t.id}"><span>締切 ${tm(new Date(t.due).getHours()*60+new Date(t.due).getMinutes())}　${esc(t.t)}</span><em class="${cd(t)[1]}">${cd(t)[0]}</em></button>`).join('')}</div>`;
+ if(!o.length)h+=`<p class="empty">${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）の予定はまだありません。${ev.length?'':'<br><button class="link" id="sample">サンプルを入れて試す</button>'}</p>`;
+ h+=`<div class="tl" style="height:${24*H}px">`;
+ for(let i=0;i<24;i++){h+=`<div class="hr" style="top:${i*H}px"><span>${i}</span></div>`;if(U()===30)h+=`<div class="hr" style="top:${i*H+H/2}px;border-top-style:dashed;opacity:.6"></div>`}
+ h+=o.map((e,i)=>{const u=U(),s=Math.floor(e.s/u)*u,t=Math.ceil(Math.min(e.e,1440)/u)*u;if(t<=s)return'';return `<button class="blk" data-e="${e.id}" data-od="${sel}" style="top:${s/60*H+1}px;height:${Math.max(18,(t-s)/60*H-2)}px;left:calc(34px + (100% - 38px)*${ln[i]/n});width:calc((100% - 38px)/${n} - 3px);--c:var(${CATS[e.c][1]})"><b>${e.pri==2?'★ ':''}${esc(e.t)}</b><span>${tm(e.s)}–${tm(e.e)}${e.place?' '+esc(e.place):''}</span></button>`}).join('');
+ return h+'</div>';
+}
+function weekView(days){
+ const tot=[0,0,0,0];let cn=0,fr=0;
+ const rows=days.map(d=>{const k=ymd(d),o=occ(k),f=free(k);fr+=f;if(o.some(e=>e.c===0))cn++;usedBlocks(o).cells.forEach(c=>{if(c>=0)tot[c]+=U()});
+  const segs=o.map(e=>`<i style="left:${e.s/14.4}%;width:${(e.e-e.s)/14.4}%;background:var(${CATS[e.c][1]})"></i>`).join('');
+  return `<button class="wr${k===sel?' on':''}" data-d="${k}"><span>${WD[d.getDay()]}<small>${d.getDate()}</small></span><div class="bar">${segs}</div><em>可能${hrs(f)}</em></button>`}).join('');
+ const all=tot.reduce((a,b)=>a+b,0),a0=ws.getTime(),a1=add(ws,7).getTime();
+ const need=tk.filter(t=>!t.done&&dueMs(t)>=a0&&dueMs(t)<a1).reduce((a,t)=>a+(t.est||0)*60,0),rem=fr-need;
+ const stack=all?`<div class="bar big">${tot.map((t,i)=>`<i style="width:${t/all*100}%;background:var(${CATS[i][1]})"></i>`).join('')}</div>`:'';
+ return `<div class="sum"><div><b>${cn}日</b><span>授業がある日</span></div><div><b>${hrs(fr)}</b><span>使用可能な時間</span></div><div><b>${hrs(need)}</b><span>課題に必要な時間</span></div></div>`
+ +`<p class="msg${rem<0&&need?' bad':''}">${need?(rem>=0?'課題をこなしても '+hrs(rem)+' 余ります。':'課題の時間が '+hrs(-rem)+' 足りません。予定を見直しましょう。'):'この週が期限の課題はありません。'}</p>`
+ +`<p class="hint">予定の合計 ${hrs(all)} ＋ 使用可能 ${hrs(fr)} ＝ ${hrs(all+fr)}</p>`+`<div class="legend">${CATS.map((c,i)=>`<div><i style="background:var(${c[1]})"></i>${c[0]}<b>${hrs(tot[i])}</b></div>`).join('')}</div>`+stack
+ +`<div class="axis"><span>0時</span><span>6</span><span>12</span><span>18</span><span>24</span></div>`+rows
+ +unitSeg()
+ +(ev.length?'':'<p class="empty"><button class="link" id="sample">サンプルを入れて試す</button></p>');
+}
+function taskView(){
+ const open=tk.filter(t=>!t.done).sort((a,b)=>dueMs(a)-dueMs(b)),done=tk.filter(t=>t.done).slice(-5);
+ const row=t=>{const d=new Date(t.due),c=cd(t);return `<div class="tk${t.done?' dn':''}"><button class="ck" data-ck="${t.id}" aria-label="${t.done?'未完了に戻す':'完了にする'}">${t.done?'✓':''}</button><button class="tb" data-tk="${t.id}"><b>${t.pri==2?'★ ':''}${esc(t.t)}</b><span>${esc(t.s)} ${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）${tm(d.getHours()*60+d.getMinutes())}${t.est?'　'+hrs(t.est*60)+'の作業':''}</span></button>${t.done?'':`<em class="${c[1]}">${c[0]}</em>`}</div>`};
+ const need=open.reduce((a,t)=>a+(t.est||0)*60,0);
+ let h=`<div class="sum"><div><b>${open.length}件</b><span>未提出の課題</span></div><div><b>${hrs(need)}</b><span>必要な作業時間の合計</span></div></div><div class="hd"><span>提出期限が近い順</span><button class="link" id="tadd">課題を追加</button></div>`;
+ h+=open.length?open.map(row).join(''):'<p class="empty">未提出の課題はありません。'+(tk.length||ev.length?'':'<br><button class="link" id="sample">サンプルを入れて試す</button>')+'</p>';
+ if(done.length)h+=`<div class="hd"><span>完了</span></div>`+done.map(row).join('');
+ return h;
+}
+function render(){
+ const days=[...Array(7)].map((_,i)=>add(ws,i));
+ $('#range').textContent=(ws.getMonth()+1)+'月'+ws.getDate()+'日〜'+(days[6].getMonth()+1)+'月'+days[6].getDate()+'日';
+ $('#strip').innerHTML=days.map(d=>{const k=ymd(d);
+  const dots=[...new Set(occ(k).map(e=>e.c))].sort().map(c=>`<i style="background:var(${CATS[c][1]})"></i>`).join('')+(dueOn(k).length?'<i class="due"></i>':'');
+  return `<button class="d${k===sel?' on':''}" data-d="${k}"><span>${WD[d.getDay()]}</span><b>${d.getDate()}</b><em>${dots}</em></button>`}).join('');
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t===tab));
+ $('#main').innerHTML=tab==='day'?dayView():tab==='week'?weekView(days):taskView();
+}
+const seg=(id,a,on,k)=>$(id).innerHTML=['低','中','高'].map((n,i)=>`<button type="button" data-${k}="${i}" class="${i===on?'on':''}">${n}</button>`).join('');
+const drawCats=()=>$('#f-c').innerHTML=CATS.map((c,i)=>`<button type="button" data-k="${i}" class="${i===cat?'on':''}" style="--c:var(${c[1]})">${c[0]}</button>`).join('');
+function drawScope(){
+ const e=ev.find(x=>x.id===editing),w=!!(e&&e.weekly),one=w&&scope==='one';
+ ['#scope','#sch','#sclb'].forEach(s=>$(s).hidden=!w);
+ $('#scope').innerHTML=[['one','この週だけ'],['all','毎週']].map(([k,n])=>`<button type="button" data-sc="${k}" class="${k===scope?'on':''}">${n}</button>`).join('');
+ $('#sch').textContent=one?'この週の分だけ変えます。ほかの週はそのままです。':'毎週の予定すべてに反映します。';
+ $('#rowd').hidden=one;$('#f-w').parentElement.hidden=one;
+ $('#del').textContent=one?'この週は休み':'削除';
+}
+function openSheet(id,o){
+ editing=id||null;od=o||sel;const e=ev.find(x=>x.id===id);
+ const x=e&&e.weekly&&e.ex&&e.ex[od],v=e?Object.assign({},e,x&&x!=='skip'?x:{}):{};
+ scope=e&&e.weekly?'one':'all';cat=v.c||0;pri=v.pri==null?1:v.pri;
+ $('#st').textContent=e?'予定を編集':'予定を追加';
+ $('#f-t').value=v.t||'';$('#f-d').value=e?e.date:sel;
+ $('#f-s').value=e?tm(v.s):'09:00';$('#f-e').value=e?tm(v.e):'10:30';
+ $('#f-p').value=v.place||'';$('#f-m').value=v.memo||'';$('#f-w').checked=!!(e&&e.weekly);
+ $('#del').hidden=!e;$('#err').textContent='';drawCats();seg('#f-pr',0,pri,'p');drawScope();$('#sheet').hidden=false;
+}
+function openTask(id){
+ tedit=id||null;const t=tk.find(x=>x.id===id)||{};tpri=t.pri==null?1:t.pri;
+ $('#tt').textContent=id?'課題を編集':'課題を追加';
+ $('#g-t').value=t.t||'';$('#g-s').value=t.s||'';$('#g-d').value=t.due||dt(new Date(add(new Date(),1).setHours(23,59)));
+ $('#g-h').value=t.est==null?1:t.est;$('#g-m').value=t.memo||'';
+ $('#tdel').hidden=!id;$('#terr').textContent='';seg('#g-pr',0,tpri,'q');$('#tsheet').hidden=false;
+}
+const closeAll=()=>document.querySelectorAll('.sh').forEach(s=>s.hidden=true);
+function commit(){
+ const t=$('#f-t').value.trim(),d=$('#f-d').value,s=pm($('#f-s').value||'0:0'),e=pm($('#f-e').value||'0:0');
+ if(!t||!d){$('#err').textContent='タイトルと日付を入力してください。';return}
+ if(e<=s){$('#err').textContent='終了は開始より後の時刻にしてください。';return}
+ const f={t,c:cat,s,e,place:$('#f-p').value.trim(),memo:$('#f-m').value.trim(),pri},b=ev.find(x=>x.id===editing);
+ if(b&&b.weekly&&scope==='one'){b.ex=b.ex||{};b.ex[od]=f;sel=od}
+ else{const o=Object.assign({id:editing||String(Date.now()),ex:{}},b||{},f,{date:d,weekly:$('#f-w').checked});ev=ev.filter(x=>x.id!==o.id).concat(o);sel=d;ws=mon(pd(d))}
+ save();closeAll();render();
+}
+function tcommit(){
+ const t=$('#g-t').value.trim(),d=$('#g-d').value;
+ if(!t||!d){$('#terr').textContent='課題名と提出期限を入力してください。';return}
+ const o={id:tedit||String(Date.now()),t,s:$('#g-s').value.trim(),due:d,est:+$('#g-h').value||0,pri:tpri,memo:$('#g-m').value.trim(),done:!!(tk.find(x=>x.id===tedit)||{}).done};
+ tk=tk.filter(x=>x.id!==o.id).concat(o);save();closeAll();render();
+}
+function doImport(){
+ const re=/^([日月火水木金土])\S*\s+(\d{1,2})[:：](\d{2})\s*[-~〜ー–−]\s*(\d{1,2})[:：](\d{2})\s+(\S+)(?:\s+(\S.*))?$/;
+ const out=[];let bad=0;
+ $('#i-t').value.split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{const m=l.match(re);if(!m){bad++;return}
+  out.push({id:'i'+Date.now()+out.length,t:m[6],c:0,date:ymd(add(ws,(WD.indexOf(m[1])+6)%7)),s:m[2]*60+ +m[3],e:m[4]*60+ +m[5],weekly:true,place:m[7]||'',memo:'',pri:1,ex:{}})});
+ if(bad||!out.length){$('#ierr').textContent=bad?bad+'行が読み込めません。例の形になっているか確認してください。':'読み込める行がありません。';return}
+ if($('#i-r').checked)ev=ev.filter(e=>!(e.c===0&&e.weekly));
+ ev=ev.concat(out);save();closeAll();tab='week';render();
+}
+function sample(){
+ const S=(t,c,n,s,e,w,p)=>({id:'s'+Math.random().toString(36).slice(2),t,c,date:ymd(add(ws,n)),s:pm(s),e:pm(e),weekly:!!w,place:p||'',memo:'',pri:1,ex:{}});
+ const T=(t,s,n,h,p)=>({id:'t'+Math.random().toString(36).slice(2),t,s,due:dt(new Date(add(new Date(),n).setHours(23,59))),est:h,pri:p,memo:'',done:false});
+ ev=ev.concat([S('経済学入門',0,0,'09:00','10:30',1,'A101'),S('英語',0,1,'10:40','12:10',1,'B203'),S('統計学',0,2,'13:00','14:30',1,'A305'),S('カフェバイト',1,2,'17:30','22:00',1),S('レポート作業',2,3,'15:00','17:00',0),S('カフェバイト',1,4,'18:00','23:00',1),S('サークル',3,5,'13:00','17:00',1)]);
+ tk=tk.concat([T('英語レポート','英語',2,3,2),T('統計の演習問題','統計学',4,1.5,1)]);
+ save();render();
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,.back');if(!t)return;
+ const q=t.dataset;
+ if(q.d){sel=q.d;if(t.classList.contains('wr'))tab='day';render()}
+ else if(q.t){tab=q.t;render()}
+ else if(q.ck){const x=tk.find(y=>y.id===q.ck);x.done=!x.done;save();render()}
+ else if(q.tk)openTask(q.tk);
+ else if(q.e)openSheet(q.e,q.od);
+ else if(q.p!==undefined){pri=+q.p;seg('#f-pr',0,pri,'p')}
+ else if(q.q!==undefined){tpri=+q.q;seg('#g-pr',0,tpri,'q')}
+ else if(q.u){cfg.u=+q.u;save();render()}
+ else if(q.sc){scope=q.sc;drawScope()}
+ else if(q.k!==undefined){cat=+q.k;drawCats()}
+ else if(t.id==='add')tab==='task'?openTask():openSheet();
+ else if(t.id==='tadd')openTask();
+ else if(t.id==='imp'){$('#ierr').textContent='';$('#isheet').hidden=false}
+ else if(t.id==='prev'||t.id==='next'){ws=add(ws,t.id==='prev'?-7:7);sel=ymd(ws);render()}
+ else if(t.id==='today'){const n=new Date();ws=mon(n);sel=ymd(n);render()}
+ else if(t.id==='ok')commit();
+ else if(t.id==='tok')tcommit();
+ else if(t.id==='iok')doImport();
+ else if(t.id==='del'){const b=ev.find(x=>x.id===editing);if(b&&b.weekly&&scope==='one'){b.ex=b.ex||{};b.ex[od]='skip'}else ev=ev.filter(x=>x.id!==editing);save();closeAll();render()}
+ else if(t.id==='tdel'){tk=tk.filter(x=>x.id!==tedit);save();closeAll();render()}
+ else if(t.id==='x'||t.id==='tx'||t.id==='ix'||t.classList.contains('back'))closeAll();
+ else if(t.id==='sample')sample();
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='wk'||e.target.id==='sl'){if(e.target.value){cfg[e.target.id==='wk'?'a':'b']=e.target.value;save();render()}}
+});
+setInterval(()=>{if(tab==='task'&&!document.querySelector('.sh:not([hidden])'))render()},60000);
+render();
+</script>
+</body>
+</html>
